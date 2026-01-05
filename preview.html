@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Draggable Hero Section - Preview</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: #1a1a1a;
+      color: #fff;
+      padding: 20px;
+    }
+
+    .preview-container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .draggable-hero-section {
+      width: 100%;
+      position: relative;
+    }
+
+    .draggable-hero-container {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background-color: #f5f5f5;
+      min-height: 600px;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .draggable-elements-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 500px;
+    }
+
+    .draggable-element {
+      position: absolute;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      will-change: transform;
+      backface-visibility: hidden;
+      border: 1px solid #000000;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    
+    .draggable-element.animate-in {
+      animation: slideInFade 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    
+    @keyframes slideInFade {
+      from {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .draggable-element.dragging {
+      cursor: grabbing;
+      transition: opacity 0.2s ease !important;
+      animation: none !important; /* Disable animations during drag */
+    }
+
+    .draggable-element img,
+    .draggable-element video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+      border-radius: 2px;
+    }
+
+    /* Box 5: Soft moving linear gradient background */
+    .draggable-element[data-box-number="5"] {
+      background: linear-gradient(45deg, 
+        #5a9fd4, /* medium blue */
+        #8fb88e, /* muted olive green */
+        #8b6fa8, /* deep purple */
+        #c98d5f, /* warm brown */
+        #b8d8e8, /* pale blue */
+        #d4e8a0, /* pale yellow-green */
+        #d4a5a5, /* muted rose */
+        #f5d76e, /* golden yellow */
+        #5a9fd4  /* back to start */
+      );
+      background-size: 400% 400%;
+      animation: gradientMove 8s ease infinite;
+    }
+
+    @keyframes gradientMove {
+      0% {
+        background-position: 0% 50%;
+      }
+      50% {
+        background-position: 100% 50%;
+      }
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
+    /* Ensure Box 5 GIF is visible above gradient */
+    .draggable-element[data-box-number="5"] img {
+      position: relative;
+      z-index: 1;
+    }
+
+    .draggable-element.dragging {
+      z-index: 9999 !important;
+      cursor: grabbing;
+      animation: none !important; /* Disable animation during drag */
+    }
+
+    @media (max-width: 768px) {
+      .draggable-hero-container {
+        min-height: 400px !important;
+        padding: 20px;
+      }
+      
+      .draggable-element {
+        cursor: grab;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-container">
+    <div class="draggable-hero-section" id="draggable-hero-preview">
+      <div class="draggable-hero-container" id="hero-container">
+        <div class="draggable-elements-wrapper" id="elements-wrapper">
+          <!-- Element 1: Cycles through images on drop, starts randomly -->
+          <div class="draggable-element" 
+               data-element-index="0"
+               data-box-number="1"
+               data-type="image"
+               style="left: 20%; top: 20%; width: 200px; height: 200px; z-index: 1; transform: rotate(0deg);">
+            <img src="_assets/box 1/1a.png" alt="Box 1" class="box-asset" data-box="1">
+          </div>
+
+          <!-- Element 2: Cycles between images every 3 seconds -->
+          <div class="draggable-element" 
+               data-element-index="1"
+               data-box-number="2"
+               data-type="image"
+               style="left: 50%; top: 30%; width: 180px; height: 180px; z-index: 2; transform: rotate(0deg);">
+            <img src="_assets/box 2/2a.png" alt="Box 2" class="box-asset" data-box="2">
+          </div>
+
+          <!-- Element 3: Loops video infinitely -->
+          <div class="draggable-element" 
+               data-element-index="2"
+               data-box-number="3"
+               data-type="video"
+               style="left: 70%; top: 50%; width: 150px; height: 150px; z-index: 3; transform: rotate(0deg);">
+            <video class="box-asset" data-box="3" loop muted autoplay playsinline>
+              <source src="_assets/box 3/3.mp4" type="video/mp4">
+            </video>
+          </div>
+
+          <!-- Element 4: Cycles through images on hover, always in order -->
+          <div class="draggable-element" 
+               data-element-index="3"
+               data-box-number="4"
+               data-type="image"
+               style="left: 15%; top: 60%; width: 160px; height: 160px; z-index: 4; transform: rotate(0deg);">
+            <img src="_assets/box 4/4a.png" alt="Box 4" class="box-asset" data-box="4">
+          </div>
+
+          <!-- Element 5: Loops GIF infinitely -->
+          <div class="draggable-element" 
+               data-element-index="4"
+               data-box-number="5"
+               data-type="image"
+               style="left: 65%; top: 20%; width: 140px; height: 140px; z-index: 5; transform: rotate(0deg);">
+            <img src="_assets/box 5/5.gif" alt="Box 5" class="box-asset" data-box="5">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function() {
+    const wrapper = document.getElementById('elements-wrapper');
+    const container = document.getElementById('hero-container');
+    
+    if (!wrapper || !container) return;
+
+    let draggedElement = null;
+    let dragOffset = { x: 0, y: 0 };
+    let isDragging = false;
+    let initialPosition = { x: 0, y: 0 };
+    let initialMousePos = { x: 0, y: 0 };
+    let currentPosition = { x: 0, y: 0 };
+    let hasMoved = false;
+
+    // Initialize draggable elements - randomize positions on load
+    const elements = wrapper.querySelectorAll('.draggable-element');
+    
+    // Box image cycling logic - defined at top level so it's accessible everywhere
+    const boxAssets = {
+      1: ['1a.png', '1b.png', '1c.png', '1d.png', '1e.png'],
+      2: ['2a.png', '2b.png'],
+      3: null, // Video, handled separately
+      4: ['4a.png', '4b.png', '4c.png', '4d.png', '4e.png'],
+      5: null // GIF, loops naturally
+    };
+    
+    function setFixedPositions() {
+      // Get container dimensions after page load
+      const containerRect = container.getBoundingClientRect();
+      const containerWidth = containerRect.width;
+      const containerHeight = containerRect.height;
+      
+      // Fixed positions for each box
+      // Box 1: Top left corner, no padding
+      const box1 = Array.from(elements).find(el => el.getAttribute('data-box-number') === '1');
+      if (box1) {
+        const box1Width = parseInt(box1.style.width) || 200;
+        const box1Height = parseInt(box1.style.height) || 200;
+        const box1X = 0;
+        const box1Y = 0;
+        box1.style.left = '0%';
+        box1.style.top = '0%';
+        box1.dataset.positionX = 0;
+        box1.dataset.positionY = 0;
+        box1.style.opacity = '0';
+        box1.style.transform = 'translateY(40px)';
+        
+        // Box 5: Center of box 5 aligns with bottom-right corner of box 1
+        const box5 = Array.from(elements).find(el => el.getAttribute('data-box-number') === '5');
+        if (box5) {
+          const box5Width = parseInt(box5.style.width) || 140;
+          const box5Height = parseInt(box5.style.height) || 140;
+          // Box 1 bottom-right corner is at (box1X + box1Width, box1Y + box1Height)
+          const box1BottomRightX = box1X + box1Width; // 200 + 200 = 400
+          const box1BottomRightY = box1Y + box1Height; // 200 + 200 = 400
+          // Box 5 center is at (box5Width/2, box5Height/2) from its top-left
+          // So box 5 top-left should be at (bottomRightX - box5Width/2, bottomRightY - box5Height/2)
+          const box5X = box1BottomRightX - (box5Width / 2); // 400 - 70 = 330
+          const box5Y = box1BottomRightY - (box5Height / 2); // 400 - 70 = 330
+          box5.style.left = ((box5X / containerWidth) * 100) + '%';
+          box5.style.top = ((box5Y / containerHeight) * 100) + '%';
+          box5.dataset.positionX = (box5X / containerWidth) * 100;
+          box5.dataset.positionY = (box5Y / containerHeight) * 100;
+          box5.style.opacity = '0';
+          box5.style.transform = 'translateY(40px)';
+        }
+      }
+      
+      // Box 2: Exact position from browser - left: 81.8365%, top: 20.5703%
+      const box2 = Array.from(elements).find(el => el.getAttribute('data-box-number') === '2');
+      if (box2) {
+        box2.style.left = '81.8365%';
+        box2.style.top = '20.5703%';
+        box2.dataset.positionX = 81.8365;
+        box2.dataset.positionY = 20.5703;
+        box2.style.opacity = '0';
+        box2.style.transform = 'translateY(40px)';
+      }
+      
+      // Box 3: Center (always exactly centered)
+      const box3 = Array.from(elements).find(el => el.getAttribute('data-box-number') === '3');
+      if (box3) {
+        const box3Width = parseInt(box3.style.width) || 150;
+        const box3Height = parseInt(box3.style.height) || 150;
+        const box3X = (containerWidth - box3Width) / 2;
+        const box3Y = (containerHeight - box3Height) / 2;
+        box3.style.left = ((box3X / containerWidth) * 100) + '%';
+        box3.style.top = ((box3Y / containerHeight) * 100) + '%';
+        box3.dataset.positionX = (box3X / containerWidth) * 100;
+        box3.dataset.positionY = (box3Y / containerHeight) * 100;
+        box3.style.opacity = '0';
+        box3.style.transform = 'translateY(40px)';
+      }
+      
+      // Box 4: Exact position from browser - left: 71.0039%, top: 64.6628%
+      const box4 = Array.from(elements).find(el => el.getAttribute('data-box-number') === '4');
+      if (box4) {
+        box4.style.left = '71.0039%';
+        box4.style.top = '64.6628%';
+        box4.dataset.positionX = 71.0039;
+        box4.dataset.positionY = 64.6628;
+        box4.style.opacity = '0';
+        box4.style.transform = 'translateY(40px)';
+      }
+      
+      // Animate boxes in one at a time (after positioning is complete)
+      const allElements = Array.from(elements);
+      // Sort by box number to ensure consistent order (box 3 should animate first since it's centered)
+      allElements.sort(function(a, b) {
+        const numA = parseInt(a.getAttribute('data-box-number')) || 999;
+        const numB = parseInt(b.getAttribute('data-box-number')) || 999;
+        // Box 3 goes first, then others in order
+        if (numA === 3) return -1;
+        if (numB === 3) return 1;
+        return numA - numB;
+      });
+      
+      allElements.forEach(function(element, index) {
+        // Animate each box with a delay
+        setTimeout(function() {
+          element.classList.add('animate-in');
+          // Remove animate-in class after animation completes to prevent re-triggering
+          // Also ensure opacity stays at 1
+          setTimeout(function() {
+            element.classList.remove('animate-in');
+            element.style.opacity = '1'; // Keep opacity at 1 after animation
+          }, 600); // Animation duration is 0.6s (600ms)
+        }, index * 150); // 150ms delay between each box
+      });
+    }
+    
+    // Set fixed positions after page loads (wait for layout)
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', function() {
+        setTimeout(setFixedPositions, 10);
+      });
+    } else {
+      setTimeout(setFixedPositions, 10);
+    }
+    
+    // Initialize box behaviors
+    function initializeBoxBehaviors() {
+      elements.forEach(function(element) {
+        const boxNumber = parseInt(element.getAttribute('data-box-number'));
+        const assetElement = element.querySelector('.box-asset');
+        
+        if (boxNumber === 1) {
+          // Box 1: Start with random image
+          const images = boxAssets[1];
+          const randomIndex = Math.floor(Math.random() * images.length);
+          element.dataset.currentImageIndex = randomIndex;
+          assetElement.src = '_assets/box 1/' + images[randomIndex];
+        } else if (boxNumber === 2) {
+          // Box 2: Cycle every 3 seconds
+          let currentIndex = 0;
+          const images = boxAssets[2];
+          element.dataset.currentImageIndex = 0;
+          element.dataset.intervalId = setInterval(function() {
+            currentIndex = (currentIndex + 1) % images.length;
+            element.dataset.currentImageIndex = currentIndex;
+            assetElement.src = '_assets/box 2/' + images[currentIndex];
+          }, 3000);
+        } else if (boxNumber === 3) {
+          // Box 3: Video loops automatically (handled by loop attribute)
+          const video = assetElement;
+          video.addEventListener('loadeddata', function() {
+            video.play().catch(function(e) {
+              // Autoplay may be blocked, that's okay
+            });
+          });
+        } else if (boxNumber === 4) {
+          // Box 4: Cycle on hover
+          let currentIndex = 0;
+          const images = boxAssets[4];
+          element.dataset.currentImageIndex = 0;
+          let hoverInterval = null;
+          
+          element.addEventListener('mouseenter', function() {
+            hoverInterval = setInterval(function() {
+              currentIndex = (currentIndex + 1) % images.length;
+              element.dataset.currentImageIndex = currentIndex;
+              assetElement.src = '_assets/box 4/' + images[currentIndex];
+            }, 200); // Cycle every 200ms on hover
+          });
+          
+          element.addEventListener('mouseleave', function() {
+            if (hoverInterval) {
+              clearInterval(hoverInterval);
+              hoverInterval = null;
+            }
+            // Reset to first image
+            currentIndex = 0;
+            element.dataset.currentImageIndex = 0;
+            assetElement.src = '_assets/box 4/' + images[0];
+          });
+        }
+        // Box 5: GIF loops naturally, no code needed
+      });
+    }
+    
+    elements.forEach(function(element) {
+      // Mouse events
+      element.addEventListener('mousedown', startDrag);
+      element.addEventListener('touchstart', startDrag, { passive: false });
+      
+      // Prevent default drag behavior
+      element.addEventListener('dragstart', function(e) {
+        e.preventDefault();
+      });
+    });
+    
+    // Initialize box behaviors after elements are set up
+    initializeBoxBehaviors();
+    
+    // Helper function to log current positions - run this in console to get current positions
+    window.getCurrentBoxPositions = function() {
+      const containerRect = container.getBoundingClientRect();
+      const positions = {};
+      elements.forEach(function(element) {
+        const boxNumber = element.getAttribute('data-box-number');
+        const rect = element.getBoundingClientRect();
+        const x = ((rect.left - containerRect.left) / containerRect.width) * 100;
+        const y = ((rect.top - containerRect.top) / containerRect.height) * 100;
+        positions[boxNumber] = { left: x.toFixed(2), top: y.toFixed(2) };
+      });
+      console.log('Current box positions:', positions);
+      console.log('Copy this code:');
+      console.log(JSON.stringify(positions, null, 2));
+      return positions;
+    };
+
+    function startDrag(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      
+      draggedElement = e.currentTarget;
+      isDragging = true;
+      hasMoved = false;
+      
+      // Get mouse/touch position (in viewport coordinates)
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      
+      // Get container position
+      const containerRect = container.getBoundingClientRect();
+      
+      // Get element's current rendered position (this is the actual visual position)
+      const elementRect = draggedElement.getBoundingClientRect();
+      
+      // Calculate offset from mouse click point to element's top-left corner
+      dragOffset.x = clientX - elementRect.left;
+      dragOffset.y = clientY - elementRect.top;
+      
+      // Store initial element position in container coordinates (use actual rendered position)
+      initialPosition.x = elementRect.left - containerRect.left;
+      initialPosition.y = elementRect.top - containerRect.top;
+      currentPosition.x = initialPosition.x;
+      currentPosition.y = initialPosition.y;
+      
+      // Store initial mouse position in container coordinates
+      initialMousePos.x = clientX - containerRect.left;
+      initialMousePos.y = clientY - containerRect.top;
+      
+      // Get base position from left/top percentages (read from style attribute)
+      const styleLeft = draggedElement.style.left || '';
+      const styleTop = draggedElement.style.top || '';
+      const leftPercent = parseFloat(styleLeft) || 0;
+      const topPercent = parseFloat(styleTop) || 0;
+      const baseX = (leftPercent / 100) * containerRect.width;
+      const baseY = (topPercent / 100) * containerRect.height;
+      
+      // Calculate initial transform offset (difference between rendered and base position)
+      const transformOffsetX = initialPosition.x - baseX;
+      const transformOffsetY = initialPosition.y - baseY;
+      
+      // Set initial transform to maintain current visual position
+      draggedElement.style.transform = `translate(${transformOffsetX}px, ${transformOffsetY}px)`;
+      
+      // Add dragging class
+      draggedElement.classList.add('dragging');
+      
+      // Add global event listeners
+      document.addEventListener('mousemove', onDrag, { passive: false });
+      document.addEventListener('mouseup', stopDrag);
+      document.addEventListener('touchmove', onDrag, { passive: false });
+      document.addEventListener('touchend', stopDrag);
+    }
+
+    function onDrag(e) {
+      if (!isDragging || !draggedElement) return;
+      
+      e.preventDefault();
+      
+      // Get current mouse/touch position (in viewport coordinates)
+      const currentClientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const currentClientY = e.touches ? e.touches[0].clientY : e.clientY;
+      
+      // Get container bounds (fresh each time)
+      const containerRect = container.getBoundingClientRect();
+      
+      // Get base position from left/top percentages (read from style attribute)
+      const styleLeft = draggedElement.style.left || '';
+      const styleTop = draggedElement.style.top || '';
+      const leftPercent = parseFloat(styleLeft) || 0;
+      const topPercent = parseFloat(styleTop) || 0;
+      const baseX = (leftPercent / 100) * containerRect.width;
+      const baseY = (topPercent / 100) * containerRect.height;
+      
+      // Calculate desired position in pixels: current mouse position - container offset - click offset
+      let desiredX = currentClientX - containerRect.left - dragOffset.x;
+      let desiredY = currentClientY - containerRect.top - dragOffset.y;
+      
+      // Get element dimensions
+      const elementWidth = draggedElement.offsetWidth;
+      const elementHeight = draggedElement.offsetHeight;
+      
+      // Constrain within container boundaries
+      const minX = 0;
+      const minY = 0;
+      const maxX = containerRect.width - elementWidth;
+      const maxY = containerRect.height - elementHeight;
+      
+      desiredX = Math.max(minX, Math.min(maxX, desiredX));
+      desiredY = Math.max(minY, Math.min(maxY, desiredY));
+      
+      // Store current position
+      currentPosition.x = desiredX;
+      currentPosition.y = desiredY;
+      
+      // Calculate transform offset from base position
+      const deltaX = desiredX - baseX;
+      const deltaY = desiredY - baseY;
+      
+      // Apply transform for smooth dragging (offset from base position)
+      draggedElement.style.transform = `translate(${deltaX}px, ${deltaY}px)`;
+      
+      hasMoved = true;
+    }
+
+    function stopDrag(e) {
+      if (!isDragging || !draggedElement) return;
+      
+      // Get container bounds
+      const containerRect = container.getBoundingClientRect();
+      
+      // Use the current position (already constrained and updated in onDrag)
+      let finalX = currentPosition.x;
+      let finalY = currentPosition.y;
+      
+      // Get element dimensions
+      const elementWidth = draggedElement.offsetWidth;
+      const elementHeight = draggedElement.offsetHeight;
+      
+      // Constrain within container boundaries (double-check)
+      const minX = 0;
+      const minY = 0;
+      const maxX = containerRect.width - elementWidth;
+      const maxY = containerRect.height - elementHeight;
+      
+      finalX = Math.max(minX, Math.min(maxX, finalX));
+      finalY = Math.max(minY, Math.min(maxY, finalY));
+      
+      // Convert to percentage for responsive positioning
+      const percentX = (finalX / containerRect.width) * 100;
+      const percentY = (finalY / containerRect.height) * 100;
+      
+      // Update element position to percentage (this is the final position)
+      draggedElement.style.left = percentX + '%';
+      draggedElement.style.top = percentY + '%';
+      
+      // Remove transform
+      draggedElement.style.transform = '';
+      
+      // Remove dragging class
+      draggedElement.classList.remove('dragging');
+      
+      // Store position in data attributes
+      draggedElement.dataset.positionX = percentX;
+      draggedElement.dataset.positionY = percentY;
+      
+      // Box 1: Cycle to next image on drop
+      const boxNumber = parseInt(draggedElement.getAttribute('data-box-number'));
+      if (boxNumber === 1) {
+        const images = boxAssets[1];
+        const currentIndex = parseInt(draggedElement.dataset.currentImageIndex || 0);
+        const nextIndex = (currentIndex + 1) % images.length;
+        draggedElement.dataset.currentImageIndex = nextIndex;
+        const assetElement = draggedElement.querySelector('.box-asset');
+        if (assetElement) {
+          assetElement.src = '_assets/box 1/' + images[nextIndex];
+        }
+      }
+      
+      isDragging = false;
+      draggedElement = null;
+      hasMoved = false;
+      
+      // Remove global event listeners
+      document.removeEventListener('mousemove', onDrag);
+      document.removeEventListener('mouseup', stopDrag);
+      document.removeEventListener('touchmove', onDrag);
+      document.removeEventListener('touchend', stopDrag);
+    }
+  })();
+  </script>
+</body>
+</html>
+
